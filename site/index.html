@@ -157,8 +157,8 @@
     <ol class="steps">
       <li><strong>On Debian, Ubuntu, Kubuntu or KDE neon: install it with apt</strong>From the
         <a href="https://products.lemche.net/#apt">LemcheNET apt repository</a>, so apt keeps it up to date:
-        <pre><code>curl -fsSLO https://products.lemche.net/apt/lemchenet-archive-keyring.deb
-sudo apt install ./lemchenet-archive-keyring.deb
+        <pre><code>curl -fsSLo /tmp/lemchenet-archive-keyring.deb https://products.lemche.net/apt/lemchenet-archive-keyring.deb
+sudo apt install /tmp/lemchenet-archive-keyring.deb
 sudo apt update && sudo apt install mic-indicator</code></pre>
         This installs the widget for every user, and the <code>mic-state</code> and <code>mic-toggle</code> commands in
         <code>/usr/bin</code>. The <code>.deb</code> is also attached to each
