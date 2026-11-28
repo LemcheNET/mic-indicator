@@ -109,7 +109,7 @@
         microphone is muted, live, or being listened to by an app. One click mutes it, and it works together with
         the microphone hotkey you already have.</p>
       <div class="cta">
-        <a class="btn primary" href="https://github.com/LemcheNET/mic-indicator/releases/latest">Download the .plasmoid</a>
+        <a class="btn primary" href="#install">Install</a>
         <a class="btn secondary" href="https://github.com/LemcheNET/mic-indicator">Source on GitHub</a>
       </div>
     </div>
@@ -153,17 +153,24 @@
 <section id="install">
   <div class="wrap">
     <h2>Install</h2>
-    <p class="sub">For KDE Plasma 6 with PipeWire or PulseAudio, for example Kubuntu, KDE neon, Fedora KDE or Arch.
-      Installs for your user only; no administrator rights needed.</p>
+    <p class="sub">For KDE Plasma 6 with PipeWire or PulseAudio.</p>
     <ol class="steps">
-      <li><strong>Download the widget</strong>Get <code>net.lemche.micindicator-&lt;version&gt;.plasmoid</code> from the
-        <a href="https://github.com/LemcheNET/mic-indicator/releases/latest">latest release</a>. Each release has a
-        <code>SHA256SUMS</code> file and build provenance you can check with
-        <code>gh attestation verify net.lemche.micindicator-*.plasmoid --repo LemcheNET/mic-indicator</code>.</li>
-      <li><strong>Install it</strong>Right-click the panel → <em>Add Widgets…</em> → <em>Get New Widgets</em> →
-        <em>Install Widget From Local File…</em>, or in a terminal:
+      <li><strong>On Debian, Ubuntu, Kubuntu or KDE neon: install it with apt</strong>From the
+        <a href="https://products.lemche.net/#apt">LemcheNET apt repository</a>, so apt keeps it up to date:
+        <pre><code>curl -fsSLO https://products.lemche.net/apt/lemchenet-archive-keyring.deb
+sudo apt install ./lemchenet-archive-keyring.deb
+sudo apt update && sudo apt install mic-indicator</code></pre>
+        This installs the widget for every user, and the <code>mic-state</code> and <code>mic-toggle</code> commands in
+        <code>/usr/bin</code>. The <code>.deb</code> is also attached to each
+        <a href="https://github.com/LemcheNET/mic-indicator/releases/latest">release</a>.</li>
+      <li><strong>Anywhere else (Fedora KDE, Arch, …): the .plasmoid</strong>Get
+        <code>net.lemche.micindicator-&lt;version&gt;.plasmoid</code> from the
+        <a href="https://github.com/LemcheNET/mic-indicator/releases/latest">latest release</a>, then right-click the panel →
+        <em>Add Widgets…</em> → <em>Get New Widgets</em> → <em>Install Widget From Local File…</em>, or in a terminal:
         <pre><code>kpackagetool6 --type Plasma/Applet --install net.lemche.micindicator-*.plasmoid</code></pre>
-        Use <code>--upgrade</code> instead of <code>--install</code> to update to a newer version.</li>
+        Use <code>--upgrade</code> instead of <code>--install</code> to update. This installs for your user only. Each
+        release has a <code>SHA256SUMS</code> file and build provenance you can check with
+        <code>gh attestation verify &lt;file&gt; --repo LemcheNET/mic-indicator</code>.</li>
       <li><strong>Add it to your panel</strong>Right-click the panel → <em>Add Widgets…</em> → <strong style="display:inline">Microphone Indicator</strong>.
         If it does not show up, restart the shell with <code>systemctl --user restart plasma-plasmashell</code>.</li>
     </ol>
@@ -190,7 +197,8 @@
       <dd>Yes: in the widget's settings, choose <em>Direct, via pactl</em> and <em>Default input device only</em>. The default
         mutes every input, which is the safer choice for privacy.</dd>
       <dt>How do I remove it?</dt>
-      <dd>Remove it from the panel, then run <code>kpackagetool6 --type Plasma/Applet --remove net.lemche.micindicator</code>,
+      <dd>Remove it from the panel, then run <code>sudo apt remove mic-indicator</code> if you installed it with apt,
+        <code>kpackagetool6 --type Plasma/Applet --remove net.lemche.micindicator</code> for the .plasmoid,
         or <code>./uninstall.sh</code> if you installed from source.</dd>
     </dl>
   </div>
