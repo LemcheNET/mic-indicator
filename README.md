@@ -231,8 +231,8 @@ one is present on any systemd desktop.
 [LemcheNET apt repository](https://products.lemche.net/#apt), so apt keeps it up to date:
 
 ```bash
-curl -fsSLO https://products.lemche.net/apt/lemchenet-archive-keyring.deb
-sudo apt install ./lemchenet-archive-keyring.deb
+curl -fsSLo /tmp/lemchenet-archive-keyring.deb https://products.lemche.net/apt/lemchenet-archive-keyring.deb
+sudo apt install /tmp/lemchenet-archive-keyring.deb
 sudo apt update && sudo apt install mic-indicator
 ```
 

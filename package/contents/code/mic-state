@@ -26,9 +26,9 @@ default_src=$("$PACTL" get-default-source 2>/dev/null || true)
 
 {
     printf 'MICSTATE_SECTION_SOURCES\n'
-    "$PACTL" list sources 2>/dev/null
+    "$PACTL" list sources 2>/dev/null || true
     printf 'MICSTATE_SECTION_OUTPUTS\n'
-    "$PACTL" list source-outputs 2>/dev/null
+    "$PACTL" list source-outputs 2>/dev/null || true
 } | awk -v def="$default_src" '
 # Value of a   key = "quoted string"   property line, with | neutralised
 # because | is the field separator of the APPS output.
