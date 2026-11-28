@@ -37,15 +37,41 @@ jobs:
       - name: Build .plasmoid
         if: steps.v.outputs.exists == 'false'
         run: |
+          # Plasma reads the widget as any user, so nothing may depend on the checkout's umask.
+          chmod -R u=rwX,go=rX package
           chmod 0755 package/contents/code/mic-state package/contents/code/mic-toggle
           mkdir dist
           (cd package && zip -qr -X "../dist/net.lemche.micindicator-${{ steps.v.outputs.version }}.plasmoid" .)
-          (cd dist && sha256sum *.plasmoid > SHA256SUMS)
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: steps.v.outputs.exists == 'false'
+        with:
+          go-version: stable
+          cache: false
+      - name: Build .deb
+        if: steps.v.outputs.exists == 'false'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.0
+          "$(go env GOPATH)/bin/nfpm" package --config packaging/nfpm.yaml --packager deb --target dist/
+          (cd dist && sha256sum ./*.plasmoid ./*.deb > SHA256SUMS)
+      - name: Smoke-test the .deb
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          bad=$(dpkg-deb -c dist/*.deb | awk '$1 !~ /^l/ && substr($1,8,1) != "r"')
+          [ -z "$bad" ] || { echo "::error::files in the .deb that not every user can read:"; echo "$bad"; exit 1; }
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ./dist/*.deb
+          test -f /usr/share/plasma/plasmoids/net.lemche.micindicator/metadata.json
+          mic-state
+          sudo apt-get purge -y -qq mic-indicator
       - name: Attest provenance
         if: steps.v.outputs.exists == 'false'
         uses: actions/attest-build-provenance@v4
         with:
-          subject-path: dist/*.plasmoid
+          subject-path: |
+            dist/*.plasmoid
+            dist/*.deb
       - name: Create release
         if: steps.v.outputs.exists == 'false'
         env:
@@ -54,3 +80,18 @@ jobs:
           gh release create "v${{ steps.v.outputs.version }}" dist/* \
             --target "$GITHUB_SHA" --generate-notes \
             --title "v${{ steps.v.outputs.version }}"
+      - name: Add the release to the LemcheNET apt repository
+        if: steps.v.outputs.exists == 'false'
+        env:
+          # Fine-grained token with Contents: read and write on LemcheNET/lemchenet.github.io only.
+          TAG: v${{ steps.v.outputs.version }}
+          GH_TOKEN: ${{ secrets.LEMCHENET_APT_DISPATCH_TOKEN }}
+        # The nightly rebuild of products.lemche.net/apt picks the release up if this fails.
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::LEMCHENET_APT_DISPATCH_TOKEN is not set: the release reaches products.lemche.net/apt at the nightly rebuild."
+            exit 0
+          fi
+          gh api repos/LemcheNET/lemchenet.github.io/dispatches -f event_type=apt-release \
+            -f "client_payload[repository]=$GITHUB_REPOSITORY" -f "client_payload[tag]=$TAG" \
+            || echo "::warning::The dispatch failed: the release reaches products.lemche.net/apt at the nightly rebuild."

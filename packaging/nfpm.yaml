@@ -1,0 +1,49 @@
+# Builds the mic-indicator .deb with nfpm (https://nfpm.goreleaser.com):
+#   VERSION=1.2.3 nfpm package --config packaging/nfpm.yaml --packager deb --target dist/
+# Run from the repository root. The version is KPlugin.Version in package/metadata.json.
+#
+# The widget goes where Plasma looks for system-wide widgets, so every user on the machine
+# gets it, and apt updates it. The helpers stay inside the widget (it finds them by a relative
+# path); /usr/bin only gets symlinks, for the hotkey and the command line.
+name: mic-indicator
+arch: all
+platform: linux
+version: ${VERSION}
+version_schema: semver
+section: kde
+priority: optional
+maintainer: LemcheNET <https://github.com/LemcheNET>
+description: |
+  Microphone Indicator, a KDE Plasma 6 panel widget for the microphone.
+  It shows whether the microphone is muted, live, or captured by an
+  application, and which applications are capturing. A click toggles mute
+  through plasma-pa's own "Mute Microphone" action, so the click and the
+  hotkey always agree.
+homepage: https://products.lemche.net/mic-indicator/
+license: MIT
+
+depends:
+  - bash
+  - pulseaudio-utils
+  - libglib2.0-bin | systemd | qdbus-qt6
+recommends:
+  - plasma-workspace (>= 4:6.0)
+  - plasma-pa
+
+contents:
+  # The tree keeps the file modes: the helpers are 0755 in git (the release workflow checks it).
+  - src: ./package/
+    dst: /usr/share/plasma/plasmoids/net.lemche.micindicator/
+    type: tree
+  - src: /usr/share/plasma/plasmoids/net.lemche.micindicator/contents/code/mic-state
+    dst: /usr/bin/mic-state
+    type: symlink
+  - src: /usr/share/plasma/plasmoids/net.lemche.micindicator/contents/code/mic-toggle
+    dst: /usr/bin/mic-toggle
+    type: symlink
+  - src: ./README.md
+    dst: /usr/share/doc/mic-indicator/README.md
+    file_info: {mode: 0644}
+  - src: ./LICENSE
+    dst: /usr/share/doc/mic-indicator/copyright
+    file_info: {mode: 0644}

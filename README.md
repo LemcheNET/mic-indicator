@@ -139,6 +139,8 @@ src/mic-indicator/
 ├── uninstall.sh
 ├── verify.sh                       # read-only preflight; run this first
 ├── README.md
+├── packaging/
+│   └── nfpm.yaml                   # the .deb (built by the release workflow)
 ├── tests/
 │   └── tst_radio_grouping.qml      # TESTED, qmltestrunner, no Plasma needed
 └── package/
@@ -224,6 +226,23 @@ D-Bus client preference: `gdbus`, then `busctl`, then `qdbus6`/`qdbus`. At least
 one is present on any systemd desktop.
 
 ## Install
+
+**With apt** (Debian, Ubuntu, Kubuntu, KDE neon), from the
+[LemcheNET apt repository](https://products.lemche.net/#apt), so apt keeps it up to date:
+
+```bash
+curl -fsSLO https://products.lemche.net/apt/lemchenet-archive-keyring.deb
+sudo apt install ./lemchenet-archive-keyring.deb
+sudo apt update && sudo apt install mic-indicator
+```
+
+The package puts the widget in `/usr/share/plasma/plasmoids/net.lemche.micindicator/`
+for every user, and symlinks `mic-state` and `mic-toggle` into `/usr/bin`. If you
+installed with `./install.sh` before, run `./uninstall.sh` first: a widget in your
+home folder hides the system-wide one, so apt updates would not show. The `.deb` is
+also attached to each release (`sudo apt install ./mic-indicator_*_all.deb`).
+
+**From source**, for your user only:
 
 ```bash
 cd mic-indicator   # the root of this repository
