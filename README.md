@@ -17,6 +17,8 @@ sources:
 date: 2026-10-01
 ---
 
+<img src="site/mic-indicator.svg" alt="Microphone Indicator icon: a microphone with a red in-use dot" width="96" align="right">
+
 # Microphone Indicator
 
 A persistent Plasma 6 panel widget that shows whether the microphone is **muted**,
