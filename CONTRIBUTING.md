@@ -13,8 +13,8 @@ Forgot? Fix a branch with `git rebase --signoff origin/main` and force-push.
 
 ## Workflow
 
-`main` is protected: open a pull request; DCO, ShellCheck, CodeQL, secret scan and
-SonarCloud checks must pass.
+`main` is protected: open a pull request; DCO, ShellCheck, CodeQL and secret scan
+checks must pass.
 
 ## Releases
 
